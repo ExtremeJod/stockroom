@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 
 interface HealthStatus {
-  status: string;
-  service: string;
-  timestamp: string;
+    status: 'ok' | 'degraded';
+    service: string;
+    checks: {
+        postgres: 'up' | 'down';
+        redis: 'up' | 'down';
+    };
+    timestamp: string;
 }
 
 export function App() {
@@ -13,7 +17,7 @@ export function App() {
   useEffect(() => {
     fetch('/api/v1/health')
       .then(async (res) => {
-        if (!res.ok) {
+        if (!res.ok && res.status !== 503) {
           throw new Error(`HTTP ${res.status}`);
         }
         return (await res.json()) as HealthStatus;
@@ -34,19 +38,31 @@ export function App() {
         <p>Zenmark Digital — Inventory &amp; Serial Control (Release 1.0)</p>
       </header>
 
-      <section className="card">
-        <h2>API Status</h2>
-        {health ? (
-          <p className="ok">
-            Connected: <strong>{health.status}</strong> ({health.service})
-          </p>
-        ) : (
-          <p className="warn">
-            Waiting for API at <code>/api/v1/health</code>
+     
+<section className="card">
+    <h2>API Status</h2>
+
+    {health ? (
+        <div>
+            <p className={health.status === 'ok' ? 'ok' : 'warn'}>
+                API: <strong>{health.status}</strong>
+            </p>
+
+            <p className={health.checks.postgres === 'up' ? 'ok' : 'warn'}>
+                PostgreSQL: <strong>{health.checks.postgres}</strong>
+            </p>
+
+            <p className={health.checks.redis === 'up' ? 'ok' : 'warn'}>
+                Redis: <strong>{health.checks.redis}</strong>
+            </p>
+        </div>
+    ) : (
+        <p className="warn">
+            Waiting for API
             {error ? ` (${error})` : ''}
-          </p>
-        )}
-      </section>
+        </p>
+    )}
+</section>
     </main>
   );
 }

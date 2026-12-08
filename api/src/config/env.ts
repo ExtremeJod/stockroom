@@ -13,7 +13,8 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().min(1),
-  JWT_SECRET: z.string().min(8).default('dev-local-secret-change-before-production'),
+  JWT_SECRET: z.string().min(32),
+  CLIENT_URL: z.url().default('http://localhost:5173'),
 });
 
 export const env = envSchema.parse(process.env);
